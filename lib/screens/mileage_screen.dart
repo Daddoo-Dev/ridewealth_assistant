@@ -4,9 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'dart:convert';
+import '../services/log_reminder_service.dart';
 import '../services/mileage_entry_service.dart';
 import '../services/pending_entry_queue.dart';
+import '../services/trial_prompt_service.dart';
 import '../services/user_settings.dart';
+import '../widgets/trial_start_dialog.dart';
 
 class MileageScreen extends StatefulWidget {
   @override
@@ -138,6 +141,7 @@ class MileageScreenState extends State<MileageScreen> {
               : "Mileage submitted successfully"),
         ),
       );
+      await _afterMileageSaved(result.totalMiles ?? 0);
     } else {
       setState(() {
         error = result.error!;
@@ -146,6 +150,17 @@ class MileageScreenState extends State<MileageScreen> {
         SnackBar(content: Text(result.error!)),
       );
     }
+  }
+
+  Future<void> _afterMileageSaved(int miles) async {
+    if (await TrialPromptService.shouldShow()) {
+      await TrialPromptService.markShown();
+      if (!mounted) return;
+      final copy = await TrialPromptService.copyForTrip(miles);
+      if (!mounted) return;
+      await showTrialStartDialog(context, copy: copy);
+    }
+    await LogReminderService.requestAndSchedule();
   }
 
   Future<void> saveStartMileage() async {
@@ -286,6 +301,13 @@ class MileageScreenState extends State<MileageScreen> {
                 editingMileage != null ? 'Edit Mileage' : 'Add Mileage',
                 style: AppThemes.titleLarge,
               ),
+              if (editingMileage == null && mileages.isEmpty) ...[
+                SizedBox(height: 12),
+                Text(
+                  'Log today\'s start and end mileage. That is the deduction you keep at tax time.',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ],
               SizedBox(height: 16),
               TextField(
                 controller: startMileageController,

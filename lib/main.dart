@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/store_download_badges.dart';
 import 'services/app_actions_service.dart';
 import 'services/entry_sync.dart';
+import 'services/log_reminder_service.dart';
 import 'services/user_settings.dart';
 
 void main() async {
@@ -49,6 +50,7 @@ void main() async {
         await RevenueCatManager.initialize(initialUserId: initialUserId);
 
         await AppActionsService.instance.init();
+        await LogReminderService.initialize();
 
         try {
           await EntrySync.start();
@@ -115,9 +117,10 @@ class AuthWrapper extends StatefulWidget {
   AuthWrapperState createState() => AuthWrapperState();
 }
 
-class AuthWrapperState extends State<AuthWrapper> {
+class AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   Future<bool>? _subscriptionFuture;
   String? _lastCheckedUserId;
+  bool? _lastAccessGranted;
   bool? _hasSeenDemo;
   Future<bool>? _countryFuture;
   String? _countryUserId;
@@ -125,6 +128,7 @@ class AuthWrapperState extends State<AuthWrapper> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
       DemoScreen.hasSeenDemo().then((seen) {
         if (mounted) setState(() => _hasSeenDemo = seen);
@@ -134,10 +138,41 @@ class AuthWrapperState extends State<AuthWrapper> {
     }
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _recheckAccessOnResume();
+    }
+  }
+
+  Future<void> _recheckAccessOnResume() async {
+    if (!mounted) return;
+    final user = Provider.of<AuthState>(context, listen: false).user;
+    if (user == null) return;
+    final access = await _checkAccess(user);
+    if (!mounted) return;
+    _lastCheckedUserId = user.id;
+    _subscriptionFuture = Future.value(access);
+    if (_lastAccessGranted != access) {
+      setState(() {
+        _lastAccessGranted = access;
+      });
+    }
+  }
+
   Future<bool> _getSubscriptionFuture(User user) {
     if (_subscriptionFuture == null || _lastCheckedUserId != user.id) {
       _lastCheckedUserId = user.id;
-      _subscriptionFuture = _checkAccess(user);
+      _subscriptionFuture = _checkAccess(user).then((access) {
+        _lastAccessGranted = access;
+        return access;
+      });
     }
     return _subscriptionFuture!;
   }
@@ -214,9 +249,9 @@ class AuthWrapperState extends State<AuthWrapper> {
 
   static const String _subscriptionCacheKey = 'rwa_subscription_active';
 
-  /// True if the user should get full access: either an active subscription
-  /// or trial, or they're still within the post-signup grace period that
-  /// lets a new user try the real app before the paywall interrupts them.
+  /// True if the user should get full access: active subscription/trial, or
+  /// still inside the 7-day post-signup window. After that they must start
+  /// the store trial or subscribe — that is the only path that can bill.
   Future<bool> _checkAccess(User user) async {
     try {
       final isSubscribed = await RevenueCatManager.isSubscribed();

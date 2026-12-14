@@ -1,17 +1,11 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Lets a brand-new user use the real app (log real trips, expenses, income)
-/// before the subscription paywall interrupts them, instead of gating
-/// everything immediately after signup with zero product experience.
-///
-/// The paywall is only shown once BOTH conditions are true: the signup-date
-/// grace window has elapsed AND the user has logged enough real entries to
-/// have actually relied on the app. A light user who signed up 3 weeks ago
-/// but never used it stays ungated until they do; a heavy user who logs 10
-/// entries on day one still isn't asked to pay until the window passes.
+/// before the subscription paywall. After [graceDays] from signup they must
+/// start a store trial or subscribe. Usage count is not an escape hatch —
+/// light users were staying free forever and never hitting checkout.
 abstract final class GracePeriodService {
   static const int graceDays = 7;
-  static const int usageMinimum = 3;
   static const String _usageCountKey = 'rwa_usage_count';
 
   /// Call after any real record is created (mileage trip, expense, income).
@@ -24,15 +18,16 @@ abstract final class GracePeriodService {
   /// Whether an unsubscribed user should still get full access.
   static Future<bool> hasAccess(String createdAt) async {
     final signupDate = DateTime.tryParse(createdAt);
-    if (signupDate == null) return true; // don't block on unparseable data
+    if (signupDate == null) return true;
 
     final daysSinceSignup = DateTime.now().difference(signupDate).inDays;
-    final withinGracePeriod = daysSinceSignup < graceDays;
+    return daysSinceSignup < graceDays;
+  }
 
-    final prefs = await SharedPreferences.getInstance();
-    final usageCount = prefs.getInt(_usageCountKey) ?? 0;
-    final belowUsageMinimum = usageCount < usageMinimum;
-
-    return withinGracePeriod || belowUsageMinimum;
+  static int daysRemaining(String createdAt) {
+    final signupDate = DateTime.tryParse(createdAt);
+    if (signupDate == null) return 0;
+    final remaining = graceDays - DateTime.now().difference(signupDate).inDays;
+    return remaining > 0 ? remaining : 0;
   }
 }

@@ -3,6 +3,7 @@ import '../theme/app_themes.dart';
 import '../widgets/quarter_totals.dart';
 import 'package:provider/provider.dart';
 import '../main.dart';
+import '../services/app_actions_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class HomeScreen extends StatefulWidget {
@@ -72,34 +73,27 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     SizedBox(height: 16),
                     Text(
-                      'Thank you for using RideWealth Assistant to manage your ride-share business. Whether this is a side-hustle or a full-time job, we are here to help.',
+                      'Log today\'s miles so your deduction is waiting at tax time.',
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     SizedBox(height: 16),
-                    InstructionItem(
-                      icon: Icons.directions_car,
-                      text:
-                          'To get started, click on the Mileage icon and enter the date, start and end mileage.',
+                    ElevatedButton(
+                      onPressed: () =>
+                          AppActionsService.instance.requestMileageTab(),
+                      child: const Text("Log today's mileage"),
                     ),
+                    SizedBox(height: 16),
                     InstructionItem(
                       icon: Icons.shopping_cart,
-                      text:
-                          'To track your expenses, click on the Expense icon and enter the date, expenditure amount and other details.',
+                      text: 'Add expenses from the Expenses tab.',
                     ),
                     InstructionItem(
                       icon: Icons.attach_money,
-                      text:
-                          'To track your income, click on the Income icon and enter the income date, income source, and income amount.',
+                      text: 'Add payouts from the Income tab.',
                     ),
                     InstructionItem(
                       icon: Icons.calculate,
-                      text:
-                          'To see your total profit (income - expenditures) and estimated tax payment, click on the Taxes and Income icon.',
-                    ),
-                    InstructionItem(
-                      icon: Icons.person,
-                      text:
-                          'To see and change your account info or to submit feedback, click on the User icon.',
+                      text: 'See estimated taxes on the Taxes tab.',
                     ),
                   ],
                 ),

@@ -73,6 +73,7 @@ abstract final class MileageEntryService {
           await RemoteInsert.insert(table: 'mileage', row: mileageData);
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('startMileage');
+      await prefs.setBool('rwa_has_logged_mileage', true);
       await GracePeriodService.recordUsage();
       if (result.queued) return MileageSubmitResult.queued(totalMiles);
       return MileageSubmitResult.saved(totalMiles);

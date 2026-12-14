@@ -3,7 +3,7 @@ description: A financial assistant for rideshare and gig drivers.
 
 publish_to: "none"
 
-version: 1.0.37+37
+version: 1.0.39+39
 homepage: https://www.ridewealthassistant.com
 
 environment:
@@ -39,6 +39,9 @@ dependencies:
   google_mlkit_text_recognition: ^0.15.0
   image: ^4.8.0
   scankit: ^0.1.3
+  flutter_local_notifications: ^23.1.0
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:

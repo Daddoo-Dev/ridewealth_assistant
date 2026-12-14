@@ -61,6 +61,10 @@ class AppActionsService {
   /// and jumps to the Mileage tab on each change.
   final ValueNotifier<int> pendingMileageTabRequests = ValueNotifier<int>(0);
 
+  void requestMileageTab() {
+    pendingMileageTabRequests.value++;
+  }
+
   /// Bumped whenever the "log an expense" voice command is handled.
   /// MainScreen listens and jumps to the Expenses tab on each change.
   final ValueNotifier<int> pendingExpensesTabRequests = ValueNotifier<int>(0);

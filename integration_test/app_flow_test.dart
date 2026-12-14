@@ -95,8 +95,8 @@ void main() {
         await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
         await tester.pumpAndSettle(const Duration(seconds: 5));
 
-        expect(find.text('Premium Features'), findsOneWidget);
-        expect(find.text('Choose Your Plan'), findsOneWidget);
+        expect(find.text('Start Free Trial'), findsWidgets);
+        expect(find.text('Start your 30-day free trial'), findsOneWidget);
       },
       skip: const String.fromEnvironment('TEST_FREE_EMAIL', defaultValue: '')
           .isEmpty,
