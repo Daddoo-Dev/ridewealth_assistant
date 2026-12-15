@@ -53,8 +53,9 @@ class _WebSigninAnimationState extends State<WebSigninAnimation>
           } else {
             carOffset = 2.0;
           }
-          final phase3T =
-              t <= _phase2End ? 0.0 : (t - _phase2End) / (1.0 - _phase2End);
+          final phase3T = t <= _phase2End
+              ? 0.0
+              : (t - _phase2End) / (1.0 - _phase2End);
           final carOpacity = (1.0 - phase3T).clamp(0.0, 1.0);
           final carScale = 1.0 - (0.5 * phase3T);
           final dollarOpacity = phase3T.clamp(0.0, 1.0);
@@ -76,7 +77,7 @@ class _WebSigninAnimationState extends State<WebSigninAnimation>
                         fit: BoxFit.contain,
                         height: 120,
                         width: _carWidth,
-                        errorBuilder: (_, __, ___) =>
+                        errorBuilder: (_, _, _) =>
                             const SizedBox(height: 120, width: 160),
                       ),
                     ),
@@ -88,7 +89,7 @@ class _WebSigninAnimationState extends State<WebSigninAnimation>
                   'assets/images/RWAlogo.png',
                   fit: BoxFit.contain,
                   height: 100,
-                  errorBuilder: (_, __, ___) =>
+                  errorBuilder: (_, _, _) =>
                       const SizedBox(height: 100, width: 140),
                 ),
               ),
@@ -103,7 +104,7 @@ class _WebSigninAnimationState extends State<WebSigninAnimation>
                         'assets/images/dollarsign.png',
                         fit: BoxFit.contain,
                         height: 80,
-                        errorBuilder: (_, __, ___) =>
+                        errorBuilder: (_, _, _) =>
                             const SizedBox(height: 80, width: 60),
                       ),
                     ),

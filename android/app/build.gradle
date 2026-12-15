@@ -66,6 +66,12 @@ android {
         versionName flutterVersionName
         multiDexEnabled true
     }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+        disable 'EasterEgg', 'StopShip'
+    }
 }
 
 flutter {

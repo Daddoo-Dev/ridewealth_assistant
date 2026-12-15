@@ -5,7 +5,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.3.1'
+        classpath 'com.android.tools.build:gradle:9.3.2'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
@@ -20,4 +20,11 @@ allprojects {
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    // AGP 9.3.1 lint crashes on plugin modules (CommentDetector / List.removeLast).
+    // Vital lint on third-party AARs is not required to ship the AAB.
+    project.tasks.configureEach { task ->
+        if (task.name.toLowerCase().contains('lintvital')) {
+            task.enabled = false
+        }
+    }
 }
